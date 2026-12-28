@@ -4,7 +4,7 @@ Simulator jaringan berbasis kota untuk pembelajaran dasar jaringan komputer dan 
 
 ## Arah desain
 
-Pembaruan visual terbaru menambahkan koridor sungai, area taman, plaza kota, bangunan dengan dimensi visual lebih kuat, serta zoom dua jari pada layar sentuh. Antarmuka memberi petunjuk untuk memutar perangkat ke landscape. Peta saat ini masih merupakan ilustrasi 2.5D berbasis CSS/SVG, bukan engine 3D interaktif penuh.
+Pembaruan terbaru menambahkan scene kota 3D prosedural menggunakan Three.js dari CDN: terrain, sungai, jembatan, jaringan jalan, rumah, gedung bertingkat, pepohonan, dan kawasan pusat ISP/POP. Canvas 3D menjadi latar peta, sedangkan node perangkat dan jalur koneksi tetap berupa overlay interaktif. Zoom dan pan peta tetap bekerja melalui kontrol aplikasi; layar sentuh mendukung pinch zoom. Jika Three.js/CDN/WebGL tidak tersedia, aplikasi kembali ke peta CSS 2.5D.
 
 ## Arah desain
 
