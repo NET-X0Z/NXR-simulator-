@@ -13,6 +13,7 @@
 .middle{min-height:0;display:grid;grid-template-columns:174px 1fr;gap:9px;padding:9px}
 .sidebar{border:1px solid #1e4d77;border-radius:13px;background:#081a2e;display:flex;flex-direction:column;padding:9px;gap:6px}.side-title{font-size:9px;letter-spacing:.16em;color:#7299bd;padding:6px}.nav{border:1px solid transparent;background:transparent;text-align:left;padding:10px;border-radius:9px;color:#b8cde0;font-size:12px}.nav.active,.nav:hover{background:linear-gradient(90deg,#0c68bb,#123a62);border-color:#2b9eff;color:#fff;box-shadow:0 0 16px #0788ff30}.sidefoot{margin-top:auto;color:#7694b1;font-size:9px;padding:7px}
 .stage{position:relative;overflow:hidden;border:1px solid #2775aa;border-radius:14px;background:#102f39;box-shadow:0 0 28px #008aff20;touch-action:none}
+.three-city-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}.world.is-3d{background:#456d4c}.world.is-3d:before,.world.is-3d:after{display:none}.world.is-3d>.citygrid,.world.is-3d>.river,.world.is-3d>.park,.world.is-3d>.city-plaza,.world.is-3d>.road,.world.is-3d>.block,.world.is-3d>.house,.world.is-3d>.tree{display:none}
 .world{position:absolute;inset:-2%;width:104%;height:104%;transform-origin:50% 50%;will-change:transform;overflow:hidden;background:radial-gradient(ellipse at 78% 12%,#9bc6c0 0 7%,#579b98 7.5% 12%,transparent 12.5%),linear-gradient(145deg,transparent 0 37%,#d5d0b7 37.2% 38.5%,#647d68 38.7% 40%,transparent 40.2%),repeating-linear-gradient(32deg,#47734e 0 72px,#568458 74px 138px,#78956b 140px 190px,#3d6948 192px 255px),linear-gradient(135deg,#315e43,#6d8b5d)}
 .world:before{content:"";position:absolute;inset:-20%;opacity:.85;background:repeating-linear-gradient(0deg,transparent 0 104px,#d8d2bd 106px 117px,#89917c 118px 124px,transparent 126px 214px),repeating-linear-gradient(90deg,transparent 0 132px,#e4ddc8 134px 145px,#788875 146px 152px,transparent 154px 248px);transform:rotate(-22deg) scale(1.15)}
 .world:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#071a2c20,transparent 35%,#071a2c30);pointer-events:none}
@@ -55,7 +56,7 @@
   <div class="sidefoot">NXR LAB · v0.2<br>Mode simulasi edukasi</div>
  </aside>
  <main class="stage" id="stage">
-  <div class="world" id="world">
+  <div class="world" id="world"><canvas id="city3d" class="three-city-canvas" aria-label="Peta kota 3D NXR"></canvas>
    <div class="citygrid"></div><div class="river"></div><div class="park" style="left:4%;top:58%;width:18%;height:23%"></div><div class="park" style="left:76%;top:28%;width:16%;height:18%"></div><div class="city-plaza" style="left:39%;top:55%;width:11%;height:9%"></div>
    <div class="road main1"></div><div class="road main2"></div><div class="road main3"></div>
    <div class="block" style="left:9%;top:13%"></div><div class="block" style="left:24%;top:12%;width:6%;height:15%"></div><div class="block" style="left:43%;top:10%;width:7%;height:13%"></div><div class="block" style="left:72%;top:12%;width:9%;height:14%"></div><div class="block" style="left:84%;top:34%;width:7%;height:13%"></div><div class="block" style="left:12%;top:68%;width:8%;height:14%"></div><div class="block" style="left:36%;top:70%;width:7%;height:13%"></div><div class="block" style="left:62%;top:68%;width:8%;height:15%"></div><div class="block" style="left:83%;top:72%;width:7%;height:14%"></div>
@@ -111,5 +112,62 @@ $("runTest").onclick=runTest;$("resetLab").onclick=()=>{seed();selected=null;zoo
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));let tab=b.dataset.tab;if(tab==="inventory"){toast(nodes.length+" perangkat terpasang")}else if(tab==="mission"){toast("Misi: bangun jaringan FTTH untuk 10 pelanggan")}else if(tab==="monitor"){toast("Monitoring diperbarui")}else if(tab==="guide"){toast("Geser peta untuk bergerak · gunakan + / − untuk zoom")}});
 let start=Date.now();setInterval(()=>{let s=Math.floor((Date.now()-start)/1000);$("clock").textContent="◷ "+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},1000);
 seed();worldTransform();draw();log("NXR City Network Lab siap. Mode simulasi edukasi aktif.");
+</script>
+
+<script type="module">
+(async()=>{
+ const world=document.getElementById("world"),canvas=document.getElementById("city3d");
+ if(!world||!canvas)return;
+ try{
+  const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+  renderer.setSize(world.clientWidth,world.clientHeight,false);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x7fb0bd);scene.fog=new THREE.Fog(0x7fb0bd,125,260);
+  const camera=new THREE.PerspectiveCamera(38,world.clientWidth/world.clientHeight,.1,500);
+  camera.position.set(108,112,122);camera.lookAt(0,0,0);
+  scene.add(new THREE.HemisphereLight(0xdaf2ff,0x405b39,2.0));
+  const sun=new THREE.DirectionalLight(0xfff1d7,2.6);sun.position.set(-65,120,65);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+  const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,190),mat(0x547c4c));ground.rotation.x=-Math.PI/2;ground.position.y=-.7;ground.receiveShadow=true;scene.add(ground);
+  function box(x,z,w,d,h,color,roofColor){
+   const g=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+   const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.5,.8,d+.5),mat(roofColor||0x667b83));roof.position.y=h+.35;roof.castShadow=true;g.add(roof);
+   const floors=Math.max(2,Math.floor(h/4));for(let f=0;f<floors;f++){const band=new THREE.Mesh(new THREE.BoxGeometry(w+.04,.75,d+.04),mat(0x6f9fb2,.45));band.position.y=2+f*3.4;g.add(band)}
+   g.position.set(x,0,z);scene.add(g);return g;
+  }
+  function road(x,z,w,d,rot=0){const r=new THREE.Mesh(new THREE.BoxGeometry(w,.18,d),mat(0x3d4548));r.position.set(x,.02,z);r.rotation.y=rot;r.receiveShadow=true;scene.add(r);const line=new THREE.Mesh(new THREE.BoxGeometry(w*.92,.04,.22),mat(0xe5d9a7));line.position.set(x,.13,z);line.rotation.y=rot;scene.add(line)}
+  function tree(x,z,s=1){const group=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.38,2*s,6),mat(0x76513a));trunk.position.y=s;group.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5*s,1),mat([0x38794b,0x4c8c4e,0x5d9956][Math.floor((x*x+z*z)%3)]));crown.position.y=2.5*s;crown.castShadow=true;group.add(crown);group.position.set(x,0,z);scene.add(group)}
+  // Water corridor, embankment and bridge.
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(30,190),new THREE.MeshStandardMaterial({color:0x368eaa,roughness:.24,metalness:.12}));water.rotation.x=-Math.PI/2;water.position.set(48,-.22,0);scene.add(water);
+  const bankMat=mat(0xc1b994);[-1,1].forEach(side=>{const bank=new THREE.Mesh(new THREE.BoxGeometry(2,.4,190),bankMat);bank.position.set(48+side*16,.0,0);scene.add(bank)});
+  road(48,0,35,13,0); // bridge crossing the river
+  // Urban road network and blocks.
+  road(0,0,210,10,-.12);road(-28,-35,150,7,.35);road(12,42,150,7,-.28);road(-58,0,8,170,0);road(5,-8,8,175,0);
+  // City blocks in a staggered grid, with varied building heights.
+  for(let row=0;row<5;row++)for(let col=0;col<8;col++){
+   const x=-83+col*23+(row%2)*5,z=-72+row*31;
+   if(Math.abs(x-48)<23||Math.abs(z)<10)continue;
+   const seed=Math.abs(Math.sin((row+2)*17+(col+1)*31));
+   if(seed>.42){box(x,z,7+seed*5,7+seed*4,7+seed*23,seed>.8?0x8da9b7:0xd4d7c9,0x566d7b)}
+   else{
+    for(let j=0;j<3;j++){const hx=x+(j-1)*5,hz=z+(j%2)*7;const house=new THREE.Mesh(new THREE.BoxGeometry(4.5,3.4,4.5),mat(0xe2d8c5));house.position.set(hx,1.7,hz);house.castShadow=true;scene.add(house);const roof=new THREE.Mesh(new THREE.ConeGeometry(3.7,2.3,4),mat(0xb9664d));roof.position.set(hx,4.5,hz);roof.rotation.y=Math.PI/4;scene.add(roof)}
+   }
+  }
+  for(let i=0;i<95;i++){const x=-100+(i*37%195),z=-85+(i*53%165);if(Math.abs(x-48)<20||Math.abs(z)<8)continue;tree(x,z,.55+(i%4)*.18)}
+  // ISP campus / POP data center.
+  box(78,52,20,17,23,0x647b91,0x243e58);box(96,52,12,17,15,0x899eaa,0x344c60);
+  const tower=new THREE.Mesh(new THREE.CylinderGeometry(1.3,2,26,8),mat(0xc8d4d8));tower.position.set(-72,13,-55);scene.add(tower);
+  const top=new THREE.Mesh(new THREE.SphereGeometry(3,12,8),new THREE.MeshBasicMaterial({color:0x2abaff}));top.position.set(-72,27,-55);scene.add(top);
+  world.classList.add("is-3d");
+  function resize(){const w=world.clientWidth,h=world.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  new ResizeObserver(resize).observe(world);
+  let frame;const render=()=>{renderer.render(scene,camera);frame=requestAnimationFrame(render)};render();
+  window.addEventListener("pagehide",()=>cancelAnimationFrame(frame),{once:true});
+  console.info("NXR 3D city loaded");
+ }catch(err){console.warn("3D city unavailable; using 2.5D fallback",err);canvas.remove()}
+})();
 </script>
 </body></html>
