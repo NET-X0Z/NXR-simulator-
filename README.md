@@ -1,19 +1,50 @@
 # NXR Network Simulator
 
-Browser-based educational network lab for LAN, routing, and FTTH.
+Simulator jaringan berbasis kota untuk pembelajaran dasar jaringan komputer dan infrastruktur FTTH.
 
-## Current version: 0.1.0
+## Arah desain
 
-Includes a responsive engineering dashboard, draggable FTTH topology, device configuration panels, online/offline controls, device inventory, event log, practice scenarios, and basic local connectivity checks.
+- Workspace utama berupa kota isometrik bergaya 2.5D.
+- Layout horizontal/landscape dengan panel permainan dan monitoring.
+- Peta dapat di-zoom menggunakan tombol + / − atau scroll mouse.
+- Peta dapat digeser dengan drag pada area kosong.
+- Node perangkat dapat dipindahkan dengan drag.
+- Pilih perangkat untuk membuka panel konfigurasi.
+- Mode kabel memungkinkan pengguna memilih node sumber lalu node tujuan.
+- Tampilan responsif untuk desktop dan Android.
 
-### Topology
-Customer devices (HP, computer, laptop, printer) → router → ONT → OTP/rosette → dropcore → ODP → ODC → feeder → ODF → OLT → aggregation switch → core router → BNG/BRAS → Internet.
+## Perangkat yang tersedia
 
-### Run locally
-Open `index.html` in a modern browser. No package installation or build step is required. For local development, run `python -m http.server 8000` and open `http://localhost:8000`.
+HP, komputer, laptop, printer, router, ONT, OTP/roset, kabel dropcore, ODP, kabel distribusi, ODC, feeder, ODF, OLT, aggregation switch, core router, BNG/BRAS, dan Internet.
 
-### GitHub Pages
-Repository Settings → Pages → Deploy from a branch → select `main` and `/ (root)` → Save.
+## Menjalankan
 
-### Simulation scope
-Version 0.1 is a client-side educational model. Device settings and connectivity checks are simulated in the browser; this version does not connect to physical RouterOS, ONT firmware, GPON OLT equipment, or real ISP infrastructure. Protocol-accurate DHCP, DNS, VLAN, routing, PPPoE, optical budget, and fault-propagation engines are planned for later milestones.
+Karena aplikasi menggunakan HTML, CSS, dan JavaScript native tanpa proses build:
+
+1. Buka repository di GitHub.
+2. Aktifkan GitHub Pages dari **Settings → Pages**.
+3. Pilih branch `main` dan folder `/(root)`.
+4. Simpan, lalu buka URL GitHub Pages yang diberikan GitHub.
+
+Atau unduh repository dan buka `index.html` melalui browser.
+
+## Kontrol
+
+- **Zoom:** tombol + / − atau scroll mouse.
+- **Geser peta:** drag area kosong.
+- **Pindahkan perangkat:** drag node perangkat.
+- **Konfigurasi:** ketuk/klik perangkat.
+- **Hubungkan kabel:** pilih **Atur kabel**, pilih perangkat pertama, lalu perangkat tujuan.
+- **Tes koneksi:** gunakan tombol **Cek koneksi**.
+
+## Batasan versi
+
+Versi ini adalah prototipe simulasi edukasi sisi browser. Nilai IP, DHCP, VLAN, GPON, redaman, dan status koneksi belum menjalankan protokol jaringan sungguhan dan tidak mengontrol perangkat MikroTik, ONT, OLT, switch, atau router fisik. Pengembangan engine simulasi protokol dapat dilakukan bertahap pada versi berikutnya.
+
+## Teknologi
+
+- HTML5
+- CSS3
+- JavaScript vanilla
+- SVG untuk jalur koneksi jaringan
+
