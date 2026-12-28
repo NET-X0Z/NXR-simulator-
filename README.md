@@ -4,6 +4,10 @@ Simulator jaringan berbasis kota untuk pembelajaran dasar jaringan komputer dan 
 
 ## Arah desain
 
+Pembaruan visual terbaru menambahkan koridor sungai, area taman, plaza kota, bangunan dengan dimensi visual lebih kuat, serta zoom dua jari pada layar sentuh. Antarmuka memberi petunjuk untuk memutar perangkat ke landscape. Peta saat ini masih merupakan ilustrasi 2.5D berbasis CSS/SVG, bukan engine 3D interaktif penuh.
+
+## Arah desain
+
 - Workspace utama berupa kota isometrik bergaya 2.5D.
 - Layout horizontal/landscape dengan panel permainan dan monitoring.
 - Peta dapat di-zoom menggunakan tombol + / − atau scroll mouse.
